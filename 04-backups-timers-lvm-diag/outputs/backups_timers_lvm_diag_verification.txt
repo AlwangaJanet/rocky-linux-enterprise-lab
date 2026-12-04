@@ -1,0 +1,51 @@
+=== 1. Live LVM Volume Group, Logical Volume & Filesystem Capacity ===
+  VG     #PV #LV #SN Attr   VSize   VFree   
+  rlm      1   2   0 wz--n- <38.00g       0 
+  vg_app   3   1   0 wz--n- <14.99g 1012.00m
+  LV      VG     Attr       LSize  Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
+  root    rlm    -wi-ao---- 34.08g                                                    
+  swap    rlm    -wi-ao----  3.91g                                                    
+  lv_data vg_app -wi-ao---- 14.00g                                                    
+Filesystem                 Type  Size  Used Avail Use% Mounted on
+/dev/mapper/vg_app-lv_data xfs    14G  806M   14G   6% /srv/app-data
+
+=== 2. Systemd Backup Timer & Service Execution Logs ===
+NEXT                        LEFT LAST PASSED UNIT             ACTIVATES
+Sat 2026-12-05 00:00:58 EST  19h -         - app-backup.timer app-backup.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+Dec 04 04:21:08 localhost.localdomain systemd[1]: Starting app-backup.service - Metadata-Preserving Backup of /srv/app-data...
+Dec 04 04:21:08 localhost.localdomain backup-app-data.sh[2811]: Backup completed: /var/backups/app-data/app-data-20261204-042108.tar.gz
+Dec 04 04:21:08 localhost.localdomain systemd[1]: app-backup.service: Deactivated successfully.
+Dec 04 04:21:08 localhost.localdomain systemd[1]: Finished app-backup.service - Metadata-Preserving Backup of /srv/app-data.
+Dec 04 04:21:16 localhost.localdomain systemd[1]: Starting app-backup.service - Metadata-Preserving Backup of /srv/app-data...
+Dec 04 04:21:16 localhost.localdomain backup-app-data.sh[2939]: Backup completed: /var/backups/app-data/app-data-20261204-042116.tar.gz
+Dec 04 04:21:16 localhost.localdomain systemd[1]: app-backup.service: Deactivated successfully.
+Dec 04 04:21:16 localhost.localdomain systemd[1]: Finished app-backup.service - Metadata-Preserving Backup of /srv/app-data.
+total 16K
+-rw-r--r--. 1 root root 900 Dec  1 03:49 app-data-20261201-034848.tar.gz
+-rw-r-----. 1 root root 908 Dec  4 04:03 app-data-20261204-040334.tar.gz
+-rw-r-----. 1 root root 908 Dec  4 04:21 app-data-20261204-042108.tar.gz
+-rw-r-----. 1 root root 908 Dec  4 04:21 app-data-20261204-042116.tar.gz
+
+=== 3. Listening Sockets Audit (ss -tulpn) ===
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                              
+udp   UNCONN 0      0          127.0.0.1:323       0.0.0.0:*    users:(("chronyd",pid=1087,fd=4))   
+udp   UNCONN 0      0              [::1]:323          [::]:*    users:(("chronyd",pid=1087,fd=5))   
+tcp   LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1156,fd=7))      
+tcp   LISTEN 0      5            0.0.0.0:8080      0.0.0.0:*    users:(("python3.12",pid=1150,fd=3))
+tcp   LISTEN 0      128             [::]:22           [::]:*    users:(("sshd",pid=1156,fd=8))      
+
+=== 4. System Health & Top Memory Consumers ===
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+    PID    PPID USER     COMMAND         %MEM %CPU
+   1089       1 root     firewalld        1.1  0.0
+      1       0 root     systemd          0.9  0.4
+   1150       1 nobody   python3.12       0.5  0.0
+   1138       1 root     NetworkManager   0.4  0.0
+   2105       1 netadmin systemd          0.3  0.0
+    960       1 root     systemd-udevd    0.3  0.0
+   2161    1156 root     sshd-session     0.2  0.0
