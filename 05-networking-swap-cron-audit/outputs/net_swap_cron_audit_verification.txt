@@ -1,0 +1,43 @@
+=== 1. NetworkManager Secondary Alias & Host Resolution ===
+ens160           UP             192.168.63.150/24 192.168.63.128/24 fe80::20c:29ff:fe07:9a97/64 
+192.168.63.150  app-vip.local app-vip
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.13
+Date: Mon, 14 Dec 2026 09:54:43 GMT
+
+=== 2. Swap Devices, fstab Persistence & Swappiness ===
+NAME      TYPE       SIZE USED PRIO
+/dev/dm-1 partition  3.9G   0B   -2
+/swapfile file      1024M   0B   -3
+/swapfile none swap defaults 0 0
+vm.swappiness = 10
+unconfined_u:object_r:swapfile_t:s0 /swapfile
+
+=== 3. Cron Access Control & Scheduled Job ===
+-rw-r-----. 1 root root  14 Dec 14 04:54 /etc/cron.allow
+-rw-r--r--. 1 root root 164 Dec 14 04:54 /etc/cron.d/sys-health-audit
+SHELL=/bin/bash
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+0 * * * * root logger -t sys-health-cron "uptime=$(uptime -p) swap_used=$(free -m | awk '/Swap:/ {print $3}')MB"
+active
+
+=== 4. Security & Package Integrity Audit ===
+World-writable files on /:
+SUID/SGID binaries in /usr/bin and /usr/sbin:
+-rwsr-xr-x root:root /usr/bin/chage
+-rwsr-xr-x root:root /usr/bin/crontab
+-rwsr-xr-x root:root /usr/bin/gpasswd
+-rwsr-xr-x root:root /usr/bin/mount
+-rwsr-xr-x root:root /usr/bin/newgrp
+-rwsr-xr-x root:root /usr/bin/passwd
+-rwsr-xr-x root:root /usr/bin/su
+-rwsr-xr-x root:root /usr/bin/umount
+-rwsr-xr-x root:root /usr/sbin/grub2-set-bootflag
+-rwsr-xr-x root:root /usr/sbin/pam_timestamp_check
+-rwsr-xr-x root:root /usr/sbin/unix_chkpwd
+-rws--x--x root:root /usr/bin/chfn
+-rws--x--x root:root /usr/bin/chsh
+-rwxr-sr-x root:tty /usr/bin/write
+---s--x--x root:root /usr/bin/sudo
+RPM database verification (rpm -Va --nomtime):
+S.5......  c /etc/selinux/targeted/contexts/files/file_contexts.local
